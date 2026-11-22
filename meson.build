@@ -14,7 +14,7 @@ else
     gio_platform = dependency('gio-unix-2.0')
 endif
 
-gtk_dep = dependency('gtk+-3.0')
+gtk_dep = dependency('gtk4')
 
 dependencies = [
     dependency('glib-2.0', version: '>=2.8'),
