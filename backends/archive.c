@@ -151,7 +151,7 @@ BOSNode *file_type_archive_alloc(load_images_state_t state, file_t *file) {/*{{{
 			}
 		#endif
 
-		gchar *entry_display_name = archive_format(archive) == ARCHIVE_FORMAT_ZIP ? zip_entry_name_to_utf8(entry_name) : g_strdup(entry_name);
+		gchar *entry_display_name = archive_format(archive) == ARCHIVE_FORMAT_ZIP ? zip_entry_name_to_utf8(entry_name) : g_filename_display_name(entry_name);
 
 		// Prepare a new file_t for this entry
 		gchar *sub_name = g_strdup_printf("%s#%s", file->display_name, entry_display_name);

@@ -79,7 +79,7 @@ BOSNode *file_type_archive_cbx_alloc(load_images_state_t state, file_t *file) {/
 	struct archive_entry *entry;
 	while(archive_read_next_header(archive, &entry) == ARCHIVE_OK) {
 		const gchar *entry_name = archive_entry_pathname(entry);
-		gchar *entry_display_name = archive_format(archive) == ARCHIVE_FORMAT_ZIP ? zip_entry_name_to_utf8(entry_name) : g_strdup(entry_name);
+		gchar *entry_display_name = archive_format(archive) == ARCHIVE_FORMAT_ZIP ? zip_entry_name_to_utf8(entry_name) : g_filename_display_name(entry_name);
 
 		file_t *new_file = image_loader_duplicate_file(file, NULL, g_strdup_printf("%s#%s", file->display_name, entry_display_name), g_strdup_printf("%s#%s", file->sort_name, entry_display_name));
 		g_free(entry_display_name);
