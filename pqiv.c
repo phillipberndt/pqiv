@@ -2115,6 +2115,35 @@ BOSNode *load_images_handle_parameter_find_handler(const char *param, load_image
 
 	return NULL;
 }/*}}}*/
+gchar *zip_entry_name_to_utf8(const gchar *name) {/*{{{*/
+	// ZIP files only mark UTF-8 names as such. Other names are in the DOS code
+	// page of the system that created the file. Like Windows, assume the one
+	// for the user's language.
+	static const gchar *codepages[] = { "ja", "CP932", "zh_TW", "CP950", "zh_HK", "CP950", "zh", "CP936", "ko", "CP949",
+		"ru", "CP866", "uk", "CP866", "be", "CP866", "bg", "CP866", "el", "CP737", "tr", "CP857", "he", "CP862", "th", "CP874",
+		"vi", "CP1258", "lt", "CP775", "lv", "CP775", "et", "CP775", "pl", "CP852", "cs", "CP852", "sk", "CP852", "hu", "CP852",
+		"hr", "CP852", "sl", "CP852", "ro", "CP852", "de", "CP850", "fr", "CP850", "es", "CP850", "it", "CP850", "pt", "CP850",
+		"nl", "CP850", "da", "CP850", "sv", "CP850", "nb", "CP850", "nn", "CP850", "fi", "CP850", "is", "CP850", "ca", "CP850",
+		NULL };
+	static const gchar *codepage = NULL;
+
+	if(g_utf8_validate(name, -1, NULL)) {
+		return g_strdup(name);
+	}
+	if(g_once_init_enter(&codepage)) {
+		const gchar *locale = setlocale(LC_CTYPE, NULL);
+		const gchar *locale_codepage = "CP437";
+		for(int i = 0; locale && codepages[i]; i += 2) {
+			if(g_str_has_prefix(locale, codepages[i])) {
+				locale_codepage = codepages[i + 1];
+				break;
+			}
+		}
+		g_once_init_leave(&codepage, locale_codepage);
+	}
+	gchar *retval = g_convert(name, -1, "UTF-8", codepage, NULL, NULL, NULL);
+	return retval ? retval : g_filename_display_name(name);
+}/*}}}*/
 void gfree_with_dummy_arg(void *pointer, void *dummy) {/*{{{*/
 	g_free(pointer);
 }/*}}}*/

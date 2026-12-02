@@ -151,10 +151,11 @@ BOSNode *file_type_archive_alloc(load_images_state_t state, file_t *file) {/*{{{
 			}
 		#endif
 
+		gchar *entry_display_name = archive_format(archive) == ARCHIVE_FORMAT_ZIP ? zip_entry_name_to_utf8(entry_name) : g_strdup(entry_name);
 
 		// Prepare a new file_t for this entry
-		gchar *sub_name = g_strdup_printf("%s#%s", file->display_name, entry_name);
-		file_t *new_file = image_loader_duplicate_file(file, g_strdup(sub_name), sub_name, file->sort_name ? g_strdup_printf("%s#%s", file->sort_name, entry_name) : NULL);
+		gchar *sub_name = g_strdup_printf("%s#%s", file->display_name, entry_display_name);
+		file_t *new_file = image_loader_duplicate_file(file, g_strdup(sub_name), sub_name, file->sort_name ? g_strdup_printf("%s#%s", file->sort_name, entry_display_name) : NULL);
 		if(new_file->file_data) {
 			g_bytes_unref(new_file->file_data);
 			new_file->file_data = NULL;
@@ -169,7 +170,7 @@ BOSNode *file_type_archive_alloc(load_images_state_t state, file_t *file) {/*{{{
 		new_file->file_data_loader = file_type_archive_data_loader;
 
 		// Find an appropriate handler for this file
-		gchar *name_lowerc = g_utf8_strdown(entry_name, -1);
+		gchar *name_lowerc = g_utf8_strdown(entry_display_name, -1);
 		file_filter_info.filename = file_filter_info.display_name = name_lowerc;
 
 		// Check if one of the file type handlers can handle this file
@@ -187,6 +188,7 @@ BOSNode *file_type_archive_alloc(load_images_state_t state, file_t *file) {/*{{{
 		}
 
 		g_free(name_lowerc);
+		g_free(entry_display_name);
 
 		archive_read_data_skip(archive);
 	}
